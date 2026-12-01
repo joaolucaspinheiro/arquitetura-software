@@ -40,6 +40,12 @@ app.get("/pedidos", async (req, res) => {
 });
 
 app.get("/pedidos/:id", async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+        return res.status(404).json({
+            erro: "Pedido não encontrado"
+        });
+    }
+
     try {
         const pedido = await Pedido.findById(req.params.id);
 

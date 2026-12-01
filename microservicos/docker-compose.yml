@@ -14,11 +14,16 @@ services:
     ports:
       - "3002:3002"
     environment:
+      DATABASE_URL: mongodb://mongo:27017/pedidos_db
       PRODUTOS_URL: http://produto:3001
       CLIENTES_URL: http://clientes:3003
     depends_on:
-      - produto
-      - clientes
+      mongo:
+        condition: service_healthy
+      produto:
+        condition: service_started
+      clientes:
+        condition: service_started
 
   clientes:
     build: ./clientes

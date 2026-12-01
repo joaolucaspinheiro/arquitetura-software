@@ -93,6 +93,10 @@ app.post("/entregas", async (req, res) => {
         });
     }
 
+    if (!mongoose.isValidObjectId(pedido_id)) {
+        return res.status(400).json({ erro: "pedido_id inválido" });
+    }
+
     try {
         await axios.get(
             `${PEDIDOS_URL}/pedidos/${encodeURIComponent(pedido_id)}`,
@@ -119,6 +123,36 @@ app.post("/entregas", async (req, res) => {
         res.status(201).json(entrega);
     } catch (erro) {
         res.status(500).json({ erro: "Erro ao criar entrega" });
+    }
+});
+
+app.put("/entregas/:id/status", async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+        return res.status(400).json({ erro: "ID inválido" });
+    }
+
+    const { status } = req.body || {};
+
+    if (!STATUS_VALIDOS.includes(status)) {
+        return res.status(400).json({
+            erro: `Status inválido. Valores aceitos: ${STATUS_VALIDOS.join(", ")}`
+        });
+    }
+
+    try {
+        const entrega = await Entrega.findByIdAndUpdate(
+            req.params.id,
+            { status },
+            { new: true, runValidators: true }
+        );
+
+        if (!entrega) {
+            return res.status(404).json({ erro: "Entrega não encontrada" });
+        }
+
+        res.json(entrega);
+    } catch (erro) {
+        res.status(500).json({ erro: "Erro ao atualizar status" });
     }
 });
 
